@@ -73,10 +73,12 @@ void Window::createWindow() {
 		running = false;
 		return;
 	}
-
 	glfwSetWindowPos(window, 100, 100);
 	glfwMakeContextCurrent(window);
 	glfwSwapInterval(1);
+	glfwSetCursorPosCallback(window, mouse_move_callback);
+	glfwSetMouseButtonCallback(window, mouse_button_callback);
+	glfwSetScrollCallback(window, mouse_scroll_callback);
 	glfwFocusWindow(window);
 	glfwPollEvents();
 	if (!wantVisible.load()) {
@@ -141,6 +143,10 @@ void Window::resize() {
 	if (!surface) {
 		SkImageInfo info = SkImageInfo::Make(width, height, kN32_SkColorType, kPremul_SkAlphaType);
 		surface = SkSurfaces::Raster(info);
+	}
+
+	for(auto& [name, button]: buttons){
+		button->resize(width, height);
 	}
 }
 
@@ -230,5 +236,33 @@ Window::~Window() {
 	auto it = windows.find(type);
 	if (it != windows.end() && it->second == this) {
 		windows.erase(it);
+	}
+}
+
+void Window::mouse_move_callback(GLFWwindow* window, double xpos, double ypos) {
+	Window* win = static_cast<Window*>(glfwGetWindowUserPointer(window));
+	if (win) {
+		win->onMouseMove(static_cast<float>(xpos), static_cast<float>(ypos));
+	}
+}
+
+void Window::mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
+	Window* win = static_cast<Window*>(glfwGetWindowUserPointer(window));
+	if (win) {
+		win->onMouseButton(button, action, mods);
+	}
+}
+
+void Window::mouse_scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
+	Window* win = static_cast<Window*>(glfwGetWindowUserPointer(window));
+	if (win) {
+		win->onMouseScroll(static_cast<float>(xoffset), static_cast<float>(yoffset));
+	}
+}
+
+void Window::size_change_callback(GLFWwindow* window, int width, int height) {
+	Window* win = static_cast<Window*>(glfwGetWindowUserPointer(window));
+	if (win) {
+		win->resize();
 	}
 }

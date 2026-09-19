@@ -1027,6 +1027,43 @@ namespace Icons {
 	</svg>
     )ICON";
 
+	inline const char* const minimize = R"ICON(
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="60" height="60">
+  <!-- 背景 -->
+  <rect width="100" height="100" rx="12" fill="#00000000"/>
+  <!-- 最小化图标（减号） -->
+  <rect x="25" y="45" width="50" height="10" rx="5" fill="#393c40" />
+</svg>
+	)ICON";
+
+	inline const char* const maximize = R"ICON(
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="60" height="60">
+  <rect width="100" height="100" rx="12" fill="#00000000" />
+  <rect x="25" y="25" width="50" height="50" rx="6" fill="none" stroke="#343a40" stroke-width="6" />
+</svg>
+	)ICON";
+
+	inline const char* const restore = R"ICON(
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="60" height="60">
+  <!-- 背景 -->
+  <rect width="100" height="100" rx="12" fill="#00000000"/>
+  <!-- 恢复图标（重叠窗口） -->
+  <!-- 后面的窗口 -->
+  <rect x="25" y="25" width="36" height="36" rx="6" fill="none" stroke="#adb5bd" stroke-width="6" />
+  <!-- 前面的窗口 -->
+  <rect x="39" y="39" width="36" height="36" rx="6" fill="none" stroke="#393c40" stroke-width="6" />
+</svg>
+	)ICON";
+
+	inline const char* const closeWindow = R"ICON(
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="60" height="60">
+  <!-- 背景 -->
+  <rect width="100" height="100" rx="12" fill="#03030300"/>
+  <!-- 关闭图标（X） -->
+  <path d="M 30 30 L 70 70 M 70 30 L 30 70" stroke="#393c40" stroke-width="6" stroke-linecap="round" />
+</svg>
+	)ICON";
+
     inline const std::unordered_map<std::string, const char*> All = {
         {"DarkMode", DarkMode},
         {LANG, Language},
@@ -1081,6 +1118,10 @@ namespace Icons {
         {"FilterIcon", FilterIcon},
         {"Highlight", Highlight},
         {"LockAspectRatio", LockAspectRatio},
+		{"minimize", minimize},
+		{"maximize", maximize},
+		{"restore", restore},
+		{"closeWindow", closeWindow},
     };
 
 } // namespace Icons

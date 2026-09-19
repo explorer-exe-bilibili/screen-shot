@@ -2,25 +2,23 @@
   "version": 3,
   "configurePresets": [
     {
-      "name": "debug",
-      "displayName": "Debug",
-      "description": "Visual Studio Debug configure for screen-shot",
-      "generator": "Visual Studio 18 2026",
-      "binaryDir": "${sourceDir}/build",
+      "name": "default",
+      "displayName": "Default Config",
+      "description": "Cross-platform Ninja + vcpkg (VCPKG_ROOT must be set)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${hostSystemName}",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "CMAKE_TOOLCHAIN_FILE": "D:/src/vcpkg/scripts/buildsystems/vcpkg.cmake"
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
       }
     }
   ],
   "buildPresets": [
     {
-      "name": "debug",
-      "configurePreset": "debug",
-      "targets": [
-        "screen-shot"
-      ]
+      "name": "default",
+      "configurePreset": "default",
+      "targets": ["screen-shot"]
     }
   ]
 }

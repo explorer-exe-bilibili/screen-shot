@@ -4,5 +4,6 @@
     "menu.exit": "退出",
     "menu.settings": "设置",
     "tray.exit": "退出",
-    "tray.settings": "设置"
+    "tray.settings": "设置",
+    "window.title.setting": "设置"
 }

@@ -9,6 +9,7 @@
 #include "font.h"
 #include "rect.h"
 #include "color.h"
+#include "image.h"
 
 struct resvg_render_tree;
 
@@ -22,7 +23,7 @@ namespace window {
         void onDraw(SkCanvas* canvas);
         virtual void draw(SkCanvas* canvas);
 
-        bool click(float x, float y){if(enabled && rect.contains(x, y) && onClick) { onClick(); return true; } return false;}
+        bool click(int button_number, int action){if(enabled && isHovered && onClick) { onClick(); return true; } return false;}
         bool MouseMove(float x, float y){if(enabled && rect.contains(x, y))isHovered=true; else isHovered=false; return isHovered;}
         void setOnClick(std::function<void()> newOnClick){ this->onClick = newOnClick; }
         void setVisible(bool visible){this->visible = visible;setEnabled(visible);}
@@ -34,7 +35,7 @@ namespace window {
         void setText(const std::string& text){this->text = text;}
         void setBorderRadius(float radius){this->borderRadius = radius;}
         void setBorderWidth(float width){this->borderWidth = width;}
-        void resize(int windowWidth, int windowHeight){this->rect.resize(windowWidth, windowHeight);}
+        virtual void resize(int windowWidth, int windowHeight){this->rect.resize(windowWidth, windowHeight);}
     protected:
         std::function<void()> onClick;
         bool visible=true;
@@ -59,5 +60,15 @@ namespace window {
         core::Font* font;
         core::Color textColor;
         bool showText=true;
+    };
+    class ImageButton : public Button {
+    public:
+        ImageButton(const core::Rect& rect, std::shared_ptr<Image> image) : Button(rect), image(image) {};
+        ImageButton(){}
+        void setImage(std::shared_ptr<Image> image){this->image = image;this->image->setRect(std::make_shared<core::Rect>(this->rect));}
+        void resize(int windowWidth, int windowHeight) override;
+        void draw(SkCanvas* canvas) override;
+    protected:
+        std::shared_ptr<Image> image;
     };
 }

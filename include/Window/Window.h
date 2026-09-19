@@ -30,12 +30,20 @@ namespace window{
         std::atomic_bool wantVisible{ false };
         std::thread thread;
         WindowType type;
-        std::vector<std::unique_ptr<window::Button>> buttons;
+        std::map<std::string, std::unique_ptr<window::Button>> buttons;
         Window()=default;
         Window(WindowType type, int width, int height, const std::string& title);
         void createWindow();
         void resize();
 		void mainLoop();
+        virtual bool onMouseMove(float x, float y){
+            bool result=false;
+            for(auto& [name, button]: buttons) result |= button->MouseMove(x, y);
+            return result;}
+        virtual bool onMouseButton(int button_number, int action, int mods){
+            for(auto& [name, button]: buttons) if(button->click(button_number, action)) return true;
+            return false;}
+        virtual bool onMouseScroll(float xoffset, float yoffset){return false;}
     public:
         virtual ~Window();
 		void start();
@@ -48,6 +56,13 @@ namespace window{
         void stop();
         void join();
 		void stopAndJoin();
+        int getWidth() const { return width; }
+        int getHeight() const { return height; }
+    private:
+        static void mouse_move_callback(GLFWwindow* window, double xpos, double ypos);
+        static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
+        static void mouse_scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
+        static void size_change_callback(GLFWwindow* window, int width, int height);
     };
     extern std::unordered_map<WindowType, Window*> windows;
 }

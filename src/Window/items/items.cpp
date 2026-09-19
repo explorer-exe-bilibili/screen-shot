@@ -51,6 +51,19 @@ TextButton::TextButton(const std::string& text, core::Font* font, const core::Co
     this->text = text;
 }
 
+void ImageButton::resize(int windowWidth, int windowHeight) {
+    this->rect.resize(windowWidth, windowHeight);
+    if(image) {
+        image->resizeWindow(windowWidth, windowHeight);
+    }
+}
+
+void ImageButton::draw(SkCanvas* canvas) {
+    if(image) {
+        image->draw(canvas);
+    }
+}
+
 SvgImage::~SvgImage() {
     if (tree) {
         resvg_tree_destroy(tree);
@@ -59,18 +72,14 @@ SvgImage::~SvgImage() {
 }
 
 void SvgImage::praseSvg() {
-    if (tree) {
-        resvg_tree_destroy(tree);
-        tree = nullptr;
-    }
     if(!svgCode) {
         Log.level(Level::ERROR) << "SVG code is null"<< op::endl;
         return;
     }
     if(width <= 0 || height <= 0) {
         Log.level(Level::WARNING) << "Invalid width or height for SVG image"<< op::endl;
-        width=rect.getWidth();
-        height=rect.getHeight();
+        width=rect->getWidth();
+        height=rect->getHeight();
         if(width <= 0 || height <= 0) {
             Log.level(Level::ERROR) << "Width and height are still invalid after using rect dimensions"<< op::endl;
             return;
@@ -78,6 +87,10 @@ void SvgImage::praseSvg() {
     }
     if(needRebuildTree) {
         needRebuildTree = false;
+        if (tree) {
+            resvg_tree_destroy(tree);
+            tree = nullptr;
+        }
         resvg_options* options = resvg_options_create();
         if(!options) {
             Log.level(Level::ERROR) << "Failed to create resvg options"<< op::endl;
@@ -86,10 +99,14 @@ void SvgImage::praseSvg() {
         int err=resvg_parse_tree_from_data(svgCode, strlen(svgCode), options, &tree);
         resvg_options_destroy(options);
         if(err!=0 || !tree) {
-            Log.level(Level::ERROR) << "Failed to parse SVG code"<< op::endl;
+            Log.level(Level::ERROR) << "Failed to parse SVG code, error code: " << err  << "svg code: " << svgCode << op::endl;
             tree = nullptr;
             return;
         }
+    }
+    if(!tree) {
+        // 没有可用的渲染树（尚未解析成功），跳过渲染
+        return;
     }
     resvg_size size = resvg_get_image_size(tree);
     float scaleX = static_cast<float>(width) / size.width;
@@ -123,10 +140,17 @@ void SvgImage::draw(SkCanvas* canvas) {
         Log.level(Level::ERROR) << "SVG image is not ready to draw"<< op::endl;
         return;
     }
-    canvas->drawImage(skImage, rect.getX(), rect.getY());
+    canvas->drawImage(skImage, rect->getX(), rect->getY());
 }
 
-void SvgImage::resize() {
+void SvgImage::resizeWindow(int windowWidth, int windowHeight) {
+    rect->resize(windowWidth, windowHeight);
+    width = static_cast<int>(rect->getWidth());
+    height = static_cast<int>(rect->getHeight());
+    praseSvg();
+}
+
+void SvgImage::resizeImage() {
     praseSvg();
 }
 
@@ -134,4 +158,12 @@ void SvgImage::setSvgCode(const char* svgCode) {
     this->svgCode = svgCode;
     needRebuildTree = true;
     praseSvg();
+}
+
+void SvgImage::init(std::shared_ptr<core::Rect> rect, const char* svgCode, int windowWidth, int windowHeight) {
+    this->rect = rect;
+    this->svgCode = svgCode;
+    this->width = rect->getWidth();
+    this->height = rect->getHeight();
+    resizeWindow(windowWidth, windowHeight);
 }

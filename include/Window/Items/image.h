@@ -10,18 +10,19 @@ namespace window {
     protected:
         int width=0;
         int height=0;   
-        core::Rect rect{};
+        std::shared_ptr<core::Rect> rect=nullptr;
     public:
         Image(){}
-        Image(const core::Rect& rect) : rect(rect), width(rect.getWidth()), height(rect.getHeight()) {}
-        void setRect(const core::Rect& rect){this->rect = rect; this->width = rect.getWidth(); this->height = rect.getHeight();resize();}
-        void setSize(int width, int height){this->width = width; this->height = height;resize();}
+        Image(std::shared_ptr<core::Rect> rect) : rect(rect), width(rect->getWidth()), height(rect->getHeight()) {}
+        void setRect(std::shared_ptr<core::Rect> rect){this->rect = rect; this->width = rect->getWidth(); this->height = rect->getHeight();resizeImage();}
+        void setSize(int width, int height){this->width = width; this->height = height;resizeImage();}
         int getWidth() const { return width; }
         int getHeight() const { return height; }
-        const core::Rect& getRect() const { return rect; }
+        const std::shared_ptr<core::Rect> getRect() const { return rect; }
 
         virtual void draw(SkCanvas* canvas) = 0;
-        virtual void resize(int windowWidth, int windowHeight)=0;
+        virtual void resizeWindow(int windowWidth, int windowHeight)=0;
+        virtual void resizeImage()=0;
     };
 
     class SvgImage : public Image{
@@ -31,11 +32,16 @@ namespace window {
         bool needRebuildTree=true;
         void praseSvg();
     public:
-        SvgImage(const core::Rect& rect, const char* svgCode) : Image(rect), svgCode(svgCode) {praseSvg();}
+        SvgImage(std::shared_ptr<core::Rect> rect, const char* svgCode) : Image(rect), svgCode(svgCode) {praseSvg();}
         SvgImage(){}
         ~SvgImage();
+        // SvgImage 拥有裸指针 tree，浅拷贝会导致双重释放，禁止拷贝。
+        SvgImage(const SvgImage&) = delete;
+        SvgImage& operator=(const SvgImage&) = delete;
         void draw(SkCanvas* canvas) override;
-        void resize(int windowWidth, int windowHeight) override;
+        void resizeWindow(int windowWidth, int windowHeight) override;
+        void resizeImage() override;
         void setSvgCode(const char* svgCode);
+        void init(std::shared_ptr<core::Rect> rect, const char* svgCode, int windowWidth, int windowHeight);
     };
 }

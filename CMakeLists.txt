@@ -365,6 +365,14 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
+# 单配置生成器(Ninja/Makefiles)直接输出到 bin/；
+# 多配置生成器(Visual Studio)输出到 bin/<Config>/。
+if(CMAKE_CONFIGURATION_TYPES)
+    set(APP_OUTPUT_DIR "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIG>")
+else()
+    set(APP_OUTPUT_DIR "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+endif()
+
 
 # ============================================================================
 #  13. 收集源文件
@@ -562,7 +570,7 @@ if(WIN32)
         add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
                 "${APP_ICON}"
-                "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIG>/${PROJECT_NAME}.ico"
+                "${APP_OUTPUT_DIR}/${PROJECT_NAME}.ico"
             COMMENT "Copying app icon"
         )
     endif()
@@ -571,7 +579,7 @@ if(WIN32)
         add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
                 "${UPGRADE_ICON}"
-                "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIG>/${UPGRADE_TARGET}.ico"
+                "${APP_OUTPUT_DIR}/${UPGRADE_TARGET}.ico"
             COMMENT "Copying upgrade icon"
         )
     endif()
@@ -683,15 +691,10 @@ endif()
 #  20. 复制资源文件到输出目录
 # ============================================================================
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${RESOURCE_DIR}")
-    set(OUTPUT_DIR "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
-    if(NOT OUTPUT_DIR)
-        set(OUTPUT_DIR "${CMAKE_BINARY_DIR}/bin")
-    endif()
-
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/${RESOURCE_DIR}"
-            "${OUTPUT_DIR}/$<CONFIG>/files"
+            "${APP_OUTPUT_DIR}/files"
         COMMENT "Copying resources if files changed"
     )
 endif()
