@@ -2,7 +2,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "configKeys.h"
+#include "base/configKeys.h"
 namespace Icons {
 
     inline const char* const DarkMode = R"ICON(

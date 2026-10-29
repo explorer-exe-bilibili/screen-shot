@@ -6,16 +6,7 @@
 namespace core{
     enum class LangType {
         en_US,
-        fr_CA,
-        es_ES,
-        de_DE,
-        it_IT,
-        pt_BR,
-        ru_RU,
         zh_CN,
-        zh_TW,
-        ja_JP,
-        ko_KR,
         None
     };
     class Lang {
@@ -27,6 +18,7 @@ namespace core{
         std::string get(const std::string& key) const;
         std::wstring getw(const std::string& key) const;
         LangType getCurrentLangType() const { return current_type; }
+        LangType getNextLangType() const { return current_type == LangType::en_US ? LangType::zh_CN : LangType::en_US; }
     private:
         Lang(LangType type);
         void backtoDefaultLang();

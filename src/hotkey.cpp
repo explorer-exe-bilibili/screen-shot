@@ -1,6 +1,6 @@
-#include <hotkey.h>
+#include "base/hotkey.h"
 
-#include "log.h"
+#include "base/log.h"
 
 #include <nlohmann/json.hpp>
 #include <GLFW/glfw3.h>

@@ -1,7 +1,7 @@
-#include "config.h"
+#include "base/config.h"
 
-#include "base.h"
-#include "log.h"
+#include "base/base.h"
+#include "base/log.h"
 
 
 namespace core{
@@ -59,6 +59,10 @@ double ConfigItem::toDouble() const {
 }
 bool ConfigItem::toBool() const {
     return value == "true" || value == "1";
+}
+
+void ConfigItem::setValue(const std::string& newValue) {
+    value = newValue;
 }
 
 ConfigItem::operator std::string() const {

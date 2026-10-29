@@ -7,8 +7,8 @@
 #include <core/SkBitmap.h>
 
 #include "font.h"
-#include "rect.h"
-#include "color.h"
+#include "base/rect.h"
+#include "base/color.h"
 #include "image.h"
 
 struct resvg_render_tree;
@@ -35,7 +35,6 @@ namespace window {
         void setText(const std::string& text){this->text = text;}
         void setBorderRadius(float radius){this->borderRadius = radius;}
         void setBorderWidth(float width){this->borderWidth = width;}
-        virtual void resize(int windowWidth, int windowHeight){this->rect.resize(windowWidth, windowHeight);}
     protected:
         std::function<void()> onClick;
         bool visible=true;
@@ -56,6 +55,7 @@ namespace window {
         void setFont(core::Font* font){this->font = font;}
         void setTextColor(const core::Color& color){this->textColor = color;}
         void setShowText(bool showText){this->showText = showText;}
+        void draw(SkCanvas* canvas) override;
     protected:
         core::Font* font;
         core::Color textColor;
@@ -66,7 +66,6 @@ namespace window {
         ImageButton(const core::Rect& rect, std::shared_ptr<Image> image) : Button(rect), image(image) {};
         ImageButton(){}
         void setImage(std::shared_ptr<Image> image){this->image = image;this->image->setRect(std::make_shared<core::Rect>(this->rect));}
-        void resize(int windowWidth, int windowHeight) override;
         void draw(SkCanvas* canvas) override;
     protected:
         std::shared_ptr<Image> image;

@@ -16,6 +16,7 @@ namespace core {
     extern Color systemAccentColor;
     extern Color systemBackgroundColor;
     extern Color systemTextColor;
+    extern bool isDebug;
     bool refreshSystemThemeFromRust();
     // resvg bridge (C++ 封装)
     std::wstring string2wstring(const std::string& str);

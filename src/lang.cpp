@@ -1,8 +1,8 @@
-#include "lang.h"
+#include "base/lang.h"
 
-#include "base.h"
-#include "Log.h"
-#include "config.h"
+#include "base/base.h"
+#include "base/log.h"
+#include "base/config.h"
 #include <fstream>
 #include <filesystem>
 
@@ -70,18 +70,8 @@ void Lang::backtoNoneLang(){
 std::string Lang::langType2String(LangType type){
     switch (type)
     {
-        case LangType::de_DE:return "de_DE";
         case LangType::en_US:return "en_US";
-        case LangType::es_ES:return "es_ES";
-        case LangType::fr_CA:return "fr_CA";
-        case LangType::it_IT:return "it_IT";
-        case LangType::ja_JP:return "ja_JP";
-        case LangType::ko_KR:return "ko_KR";
-        case LangType::pt_BR:return "pt_BR";
-        case LangType::ru_RU:return "ru_RU";
         case LangType::zh_CN:return "zh_CN";
-        case LangType::zh_TW:return "zh_TW";
-        case LangType::None:return "None";
         default:return "None";
     }
 }
@@ -94,16 +84,7 @@ LangType Lang::string2LangType(const std::string& str){
     std::replace(lowerStr.begin(), lowerStr.end(), '_', '-');
 
     if(lowerStr=="en-us")return LangType::en_US;
-    if(lowerStr=="fr-ca")return LangType::fr_CA;
-    if(lowerStr=="es-es")return LangType::es_ES;
-    if(lowerStr=="de-de")return LangType::de_DE;
-    if(lowerStr=="it-it")return LangType::it_IT;
-    if(lowerStr=="pt-br")return LangType::pt_BR;
-    if(lowerStr=="ru-ru")return LangType::ru_RU;
     if(lowerStr=="zh-cn")return LangType::zh_CN;
-    if(lowerStr=="zh-tw")return LangType::zh_TW;
-    if(lowerStr=="ja-jp")return LangType::ja_JP;
-    if(lowerStr=="ko-kr")return LangType::ko_KR;
     return LangType::None;
 }
 

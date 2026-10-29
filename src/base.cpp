@@ -1,9 +1,9 @@
-#include "base.h"
+#include "base/base.h"
 
-#include "log.h"
-#include "config.h"
-#include "lang.h"
-#include "color.h"
+#include "base/log.h"
+#include "base/config.h"
+#include "base/lang.h"
+#include "base/color.h"
 #include "Window/Window.h"
 #include "native_theme_bridge.h"
 #include <tray.hpp>
@@ -29,8 +29,12 @@ namespace core {
     Color systemAccentColor;
     Color systemBackgroundColor;
     Color systemTextColor;
-    
-    
+    #ifdef _DEBUG
+    bool isDebug = true;
+    #else
+    bool isDebug = false;
+    #endif
+
     void init() {
         std::setlocale(LC_CTYPE, ".UTF-8");
         core_init::getAppPath();

@@ -11,6 +11,7 @@
 #include <unordered_map>
 
 #include "Items/button.h"
+#include "Window/viewport.h"
 
 namespace window{
     enum class WindowType {
@@ -21,8 +22,11 @@ namespace window{
     };
     class Window{
     protected:
+        // 标题栏高度（像素），三个视口按它切分，子类可覆盖
         GLFWwindow* window=nullptr;
         int width=0, height=0;
+        enum viewportName{Main};
+        std::unordered_map<int, std::unique_ptr<core::Viewport>> viewports;
         std::string title="";
 		sk_sp<SkSurface> surface=nullptr;
 		sk_sp<GrDirectContext> grContext=nullptr;
@@ -35,6 +39,8 @@ namespace window{
         Window(WindowType type, int width, int height, const std::string& title);
         void createWindow();
         void resize();
+        // 按当前 width / height / titleBarHeight 重新切分三份视口
+        virtual void updateViewports();
 		void mainLoop();
         virtual bool onMouseMove(float x, float y){
             bool result=false;
@@ -58,6 +64,11 @@ namespace window{
 		void stopAndJoin();
         int getWidth() const { return width; }
         int getHeight() const { return height; }
+
+        // 整窗的坐标参照，创建跨标题栏/内容区的控件时用它
+        const std::unordered_map<int, std::unique_ptr<core::Viewport>>& getViewports() { return viewports; }
+        //   core::Rect(anchor(), -50, 0, 50, 50)   // 距右边缘 50
+        core::Anchor anchor() const { return viewports.at(viewportName::Main)->anchor(); }
     private:
         static void mouse_move_callback(GLFWwindow* window, double xpos, double ypos);
         static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);

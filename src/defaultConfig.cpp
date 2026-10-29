@@ -1,10 +1,12 @@
-#include "config.h"
+#include "base/config.h"
 
-#include "hotkey.h"
+#include "base/hotkey.h"
 
 static const std::unordered_map<std::string, std::string> defaultConfigItems = {
     {HOTKRY_SHOT_SCREEN, ""},
     {LANG, "zh_CN"},
+    {TITLE_BAR_HEIGHT, "50"},
+    {RECT_RADIUS, "20"},
 };
 
 namespace core

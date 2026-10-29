@@ -8,8 +8,9 @@
 #include <core/SkColor.h>
 #include <core/SkColorSpace.h>
 
-#include "log.h"
-#include "base.h"
+#include "base/log.h"
+#include "base/base.h"
+#include "base/config.h"
 
 #include <algorithm>
 #include <chrono>
@@ -21,7 +22,12 @@ std::unordered_map<WindowType, Window*> window::windows;
 
 Window::Window(WindowType type, int width, int height, const std::string& title) :
 	type(type), width(width), height(height), title(title) {
+	viewports[Main] = std::make_unique<core::Viewport>(width, height);
 	window::windows[type] = this;
+}
+
+void Window::updateViewports() {
+	viewports[Main]->setBounds(0, 0, width, height);
 }
 
 void Window::start() {
@@ -108,6 +114,9 @@ void Window::resize() {
 	width = fbWidth;
 	height = fbHeight;
 
+	// 三个视口的尺寸/原点：只更新本窗口这几份，里面的控件读取时自动跟随
+	updateViewports();
+
 	surface.reset();
 	grContext.reset();
 
@@ -143,10 +152,6 @@ void Window::resize() {
 	if (!surface) {
 		SkImageInfo info = SkImageInfo::Make(width, height, kN32_SkColorType, kPremul_SkAlphaType);
 		surface = SkSurfaces::Raster(info);
-	}
-
-	for(auto& [name, button]: buttons){
-		button->resize(width, height);
 	}
 }
 

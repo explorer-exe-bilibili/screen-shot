@@ -1,6 +1,6 @@
 #pragma once
 
-#include "rect.h"
+#include "base/rect.h"
 #include <core/SkCanvas.h>
 #include <resvg.h>
 
@@ -21,7 +21,7 @@ namespace window {
         const std::shared_ptr<core::Rect> getRect() const { return rect; }
 
         virtual void draw(SkCanvas* canvas) = 0;
-        virtual void resizeWindow(int windowWidth, int windowHeight)=0;
+        // 按 rect 的当前尺寸重新生成位图；比例坐标会在绘制时自动同步，无需外部通知
         virtual void resizeImage()=0;
     };
 
@@ -31,6 +31,8 @@ namespace window {
         const char* svgCode=nullptr;
         bool needRebuildTree=true;
         void praseSvg();
+        // rect 尺寸变了才重新栅格化（窗口缩放时由 draw() 自动触发）
+        void syncSize();
     public:
         SvgImage(std::shared_ptr<core::Rect> rect, const char* svgCode) : Image(rect), svgCode(svgCode) {praseSvg();}
         SvgImage(){}
@@ -39,9 +41,8 @@ namespace window {
         SvgImage(const SvgImage&) = delete;
         SvgImage& operator=(const SvgImage&) = delete;
         void draw(SkCanvas* canvas) override;
-        void resizeWindow(int windowWidth, int windowHeight) override;
         void resizeImage() override;
         void setSvgCode(const char* svgCode);
-        void init(std::shared_ptr<core::Rect> rect, const char* svgCode, int windowWidth, int windowHeight);
+        void init(std::shared_ptr<core::Rect> rect, const char* svgCode);
     };
 }

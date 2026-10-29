@@ -16,3 +16,8 @@
 #define SAVE_PATH "SavePath"
 
 #define DARK_MODE "dark_mode"
+
+// Window
+// 标题栏高度（像素），三份视口按它切分
+#define TITLE_BAR_HEIGHT "title_bar_height"
+#define RECT_RADIUS "rect_radius"

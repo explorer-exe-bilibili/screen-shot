@@ -1,9 +1,9 @@
-#include "config.h"
+#include "base/config.h"
 
 #include <fstream>
 #include <nlohmann/json.hpp>
 
-#include "log.h"
+#include "base/log.h"
 #include "version.h"
 
 static std::mutex configMutex;

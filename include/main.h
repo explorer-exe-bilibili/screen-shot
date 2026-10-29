@@ -2,8 +2,8 @@
 #include<GLFW/glfw3.h>
 #include<skia/include/core/SkCanvas.h>
 
-#include "base.h"
-#include "log.h"
-#include "hotkey.h"
-#include "lang.h"
+#include "base/base.h"
+#include "base/log.h"
+#include "base/hotkey.h"
+#include "base/lang.h"
 #include "Window/settingWindow.h"

@@ -1,7 +1,8 @@
 #include "Window/Items/button.h"
 #include "Window/Items/image.h"
 
-#include "log.h"
+#include "base/log.h"
+#include "base/base.h"
 
 #include <core/SkImage.h>
 #include <resvg.h>
@@ -42,6 +43,14 @@ void Button::onDraw(SkCanvas* canvas) {
             canvas->drawRect(borderRect, borderPaint);
         }
     }
+    if(core::isDebug) {
+        SkPaint debugPaint;
+        debugPaint.setColor(SK_ColorRED);
+        debugPaint.setStyle(SkPaint::kStroke_Style);
+        debugPaint.setStrokeWidth(1.0f);
+        debugPaint.setAntiAlias(true);
+        canvas->drawRect(rect, debugPaint);
+    }
 }
 
 void Button::draw(SkCanvas* canvas) {
@@ -51,11 +60,11 @@ TextButton::TextButton(const std::string& text, core::Font* font, const core::Co
     this->text = text;
 }
 
-void ImageButton::resize(int windowWidth, int windowHeight) {
-    this->rect.resize(windowWidth, windowHeight);
-    if(image) {
-        image->resizeWindow(windowWidth, windowHeight);
-    }
+void TextButton::draw(SkCanvas* canvas) {
+    if(!font || !showText) return;
+    SkPaint paint;
+    paint.setColor(textColor);
+    font->drawText(canvas, text, rect, paint, 1.0f, TextMode::Fit, { HAlign::Center, VAlign::Middle });
 }
 
 void ImageButton::draw(SkCanvas* canvas) {
@@ -72,18 +81,17 @@ SvgImage::~SvgImage() {
 }
 
 void SvgImage::praseSvg() {
+    if(!rect) {
+        Log.level(Level::ERROR) << "SVG image has no rect"<< op::endl;
+        return;
+    }
     if(!svgCode) {
         Log.level(Level::ERROR) << "SVG code is null"<< op::endl;
         return;
     }
     if(width <= 0 || height <= 0) {
-        Log.level(Level::WARNING) << "Invalid width or height for SVG image"<< op::endl;
-        width=rect->getWidth();
-        height=rect->getHeight();
-        if(width <= 0 || height <= 0) {
-            Log.level(Level::ERROR) << "Width and height are still invalid after using rect dimensions"<< op::endl;
-            return;
-        }
+        // 尺寸还没确定（比例坐标要等窗口尺寸就绪），draw() 会在尺寸可用后自动补上
+        return;
     }
     if(needRebuildTree) {
         needRebuildTree = false;
@@ -135,19 +143,35 @@ void SvgImage::praseSvg() {
     skImage = SkImages::RasterFromBitmap(bitmap);
 }
 
+void SvgImage::syncSize() {
+    if(!rect) {
+        return;
+    }
+    int targetWidth = static_cast<int>(rect->getWidth());
+    int targetHeight = static_cast<int>(rect->getHeight());
+    if(targetWidth <= 0 || targetHeight <= 0) {
+        // 尺寸（或视口）还没就绪，等下一帧
+        return;
+    }
+    if(targetWidth == width && targetHeight == height) {
+        // 尺寸没变，现成的位图还能用
+        return;
+    }
+    width = targetWidth;
+    height = targetHeight;
+    praseSvg();
+}
+
 void SvgImage::draw(SkCanvas* canvas) {
+    if(!rect) {
+        return;
+    }
+    syncSize();
     if(!skImage) {
-        Log.level(Level::ERROR) << "SVG image is not ready to draw"<< op::endl;
+        // 尺寸未就绪或解析失败：praseSvg 已经报过具体原因，这里静默跳过
         return;
     }
     canvas->drawImage(skImage, rect->getX(), rect->getY());
-}
-
-void SvgImage::resizeWindow(int windowWidth, int windowHeight) {
-    rect->resize(windowWidth, windowHeight);
-    width = static_cast<int>(rect->getWidth());
-    height = static_cast<int>(rect->getHeight());
-    praseSvg();
 }
 
 void SvgImage::resizeImage() {
@@ -160,10 +184,11 @@ void SvgImage::setSvgCode(const char* svgCode) {
     praseSvg();
 }
 
-void SvgImage::init(std::shared_ptr<core::Rect> rect, const char* svgCode, int windowWidth, int windowHeight) {
+void SvgImage::init(std::shared_ptr<core::Rect> rect, const char* svgCode) {
     this->rect = rect;
     this->svgCode = svgCode;
-    this->width = rect->getWidth();
-    this->height = rect->getHeight();
-    resizeWindow(windowWidth, windowHeight);
+    this->width = rect ? static_cast<int>(rect->getWidth()) : 0;
+    this->height = rect ? static_cast<int>(rect->getHeight()) : 0;
+    this->needRebuildTree = true;
+    praseSvg();
 }

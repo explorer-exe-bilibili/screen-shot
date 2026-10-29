@@ -520,6 +520,20 @@ if(ENABLE_UPGRADE)
     )
 endif()
 
+if(WIN32)
+    set(KILL_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/cmake/kill_running.bat")
+else()
+    set(KILL_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/cmake/kill_running.sh")
+    # 首次配置时给执行权限
+    file(CHMOD "${KILL_SCRIPT}"
+         FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE)
+endif()
+
+add_custom_command(TARGET screen-shot PRE_LINK
+    COMMAND "${KILL_SCRIPT}"
+    COMMENT "Ensuring no running instances of screen-shot"
+    VERBATIM
+)
 
 # ============================================================================
 #  16. 自动递增构建号（可选）

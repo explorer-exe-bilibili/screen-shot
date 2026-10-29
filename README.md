@@ -54,6 +54,13 @@ cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE="path/to/vcpkg/scripts/buildsystems/v
 cmake --build build
 ```
 
+或者用配套脚本（推荐，见下）：
+
+```powershell
+pwsh tools/build.ps1              # 配置 + 构建
+pwsh tools/build.ps1 -Configure   # 强制重新配置
+```
+
 ## 快捷键
 
 | 快捷键 | 功能 |

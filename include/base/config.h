@@ -17,6 +17,8 @@ public:
     double toDouble() const;
     bool toBool() const;
 
+    void setValue(const std::string& value);
+
     operator std::string() const;
     operator int() const;
     operator double() const;
